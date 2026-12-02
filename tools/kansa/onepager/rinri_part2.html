@@ -1,125 +1,159 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>パート2 組織所属の会員</title>
+<html lang="ja"><head><meta charset="utf-8"><title>パート2 組織所属の会員 覚えること一覧</title>
 <style>
-@page { size: A4; margin: 0; }
+@page { size: A4; margin: 9mm 10mm 9mm; }
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; font-family: "Noto Sans CJK JP", sans-serif; color: #1f2933; }
-.page { width: 210mm; height: 297mm; overflow: hidden; padding: 6mm 8mm 5mm; display: flex; flex-direction: column; gap: 2mm; }
-.hd { border-radius: 4mm; padding: 2.6mm 5mm; color: #fff; display: flex; align-items: center; gap: 4mm; background: linear-gradient(90deg,#0f766e,#0e7490); }
-.hd .no { font-size: 24pt; font-weight: 900; }
-.hd .t { font-size: 17pt; font-weight: 900; white-space: nowrap; }
-.hd .s { font-size: 7pt; margin-left: auto; opacity: .92; max-width: 60mm; line-height: 1.35; }
-.sec { border-radius: 3mm; padding: 2.2mm 3.2mm 2.6mm; }
-.lab { display: inline-block; color: #fff; font-weight: 900; font-size: 9.5pt; padding: .5mm 3.2mm; border-radius: 3mm; margin-bottom: 1.6mm; background: #0f766e; }
-.lab small { font-weight: 400; font-size: 7.3pt; margin-left: 2mm; }
-.rk { display: inline-block; font-size: 7pt; font-weight: 900; color: #fff; border-radius: 1.5mm; padding: 0 1.4mm; margin-left: 1mm; vertical-align: 1px; }
-.rA { background: #dc2626; } .rB { background: #2563eb; } .rC { background: #94a3b8; }
-.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6mm; }
-.cell { background: #fff; border-radius: 2mm; padding: 1mm 1.6mm; border: 1px solid #cbd5e1; }
-.cell .n { font-size: 7pt; color: #64748b; }
-.cell .k { font-weight: 900; font-size: 9pt; line-height: 1.25; }
-.cell .p { font-size: 7pt; line-height: 1.3; margin-top: .4mm; }
-.chip { display: inline-block; border-radius: 1.6mm; padding: 0 1.3mm; font-size: 6.9pt; font-weight: 700; margin: .3mm .4mm 0 0; }
-.cp { background: #e0f2fe; color: #075985; }   /* 基本原則 */
-.ct { background: #ffedd5; color: #9a3412; }   /* 阻害要因 */
-.box { border-radius: 2mm; padding: 1.1mm 1.8mm; font-size: 7.5pt; line-height: 1.36; }
-.box b.h { display: block; font-size: 8.6pt; margin-bottom: .3mm; }
-.arr { text-align: center; color: #94a3b8; font-weight: 900; font-size: 11pt; line-height: 1; }
-.harr { color: #94a3b8; font-weight: 900; font-size: 12pt; align-self: center; }
-.red { color: #dc2626; font-weight: 900; } .gr { color: #15803d; font-weight: 900; } .nv { color: #1d4e89; font-weight: 900; }
-.row { display: flex; gap: 2mm; }
-.note { font-size: 7.3pt; line-height: 1.4; color: #374151; }
-table { border-collapse: collapse; width: 100%; font-size: 7.4pt; }
-th, td { border: 1px solid #cbd5e1; padding: .6mm 1.3mm; line-height: 1.35; vertical-align: top; }
-th { background: #f1f5f9; }
-.yes { background: #dcfce7; } .no { background: #fee2e2; }
-.tag { display: inline-block; font-size: 7pt; font-weight: 900; color: #fff; border-radius: 1.5mm; padding: 0 1.3mm; }
+html, body { margin: 0; padding: 0; font-family: "Noto Sans CJK JP", sans-serif; color: #111; font-size: 9.2pt; line-height: 1.55; }
+h1 { font-size: 15pt; margin: 0 0 1mm; padding-bottom: 1.5mm; border-bottom: 2.5px solid #1e3a5f; color: #1e3a5f; }
+.sub { font-size: 8pt; color: #555; margin-bottom: 3mm; }
+.how { font-size: 8.4pt; background: #f3f5f8; border-radius: 2mm; padding: 2mm 3mm; margin-bottom: 3mm; }
+table { width: 100%; border-collapse: collapse; }
+thead th { background: #1e3a5f; color: #fff; font-size: 8.6pt; padding: 1.4mm 2mm; text-align: left; }
+tbody tr { break-inside: avoid; }
+td { border-bottom: 1px solid #c9d1db; padding: 2mm 2mm; vertical-align: top; }
+td.sec { width: 27mm; }
+td.sec .no { font-size: 8pt; color: #555; }
+td.sec .tt { font-weight: 700; font-size: 9.6pt; line-height: 1.35; display: block; margin-top: .5mm; }
+.rk { display: inline-block; font-weight: 700; font-size: 7.6pt; border: 1px solid #333; border-radius: 1mm; padding: 0 1.2mm; margin-left: 1mm; }
+.rk.A { background: #111; color: #fff; border-color: #111; }
+td.th { width: 38mm; font-size: 8.6pt; }
+td.th .l { color: #555; font-size: 7.6pt; display: block; }
+td.th .v { font-weight: 700; display: block; margin-bottom: 1mm; }
+ul { margin: 0; padding-left: 4.2mm; }
+li { margin: 0 0 .8mm; }
+li ul { margin-top: .5mm; }
+b { font-weight: 700; }
+.mk { background: linear-gradient(transparent 58%, #ffe58a 58%); font-weight: 700; }
+.flow { font-weight: 700; }
+tr.hi td { background: #fffbea; }
+.foot { font-size: 7.6pt; color: #555; margin-top: 2mm; }
 </style></head><body>
-<section class="page">
-  <div class="hd"><span class="no">P2</span><span class="t">パート2　組織所属の会員</span><span class="s">監査実務 修了考査対策編テキスト③ 第7章 第3節 ⑦-20〜⑦-45（倫理規則 セクション200〜270）</span></div>
 
-  <!-- 全体マップ -->
-  <div class="sec" style="background:#f0fdfa">
-    <span class="lab">全体マップ<small>企業等で働く会計士（従業員・役員・業務委託契約者など）　<span class="chip cp">基本原則</span><span class="chip ct">阻害要因</span></small></span>
-    <div class="grid">
-      <div class="cell"><div class="n">200</div><div class="k">概念的枠組みの適用</div><div class="p">例：利益連動報酬→自己利益／買収を決めた本人が会計処理→自己レビュー</div></div>
-      <div class="cell"><div class="n">210<span class="rk rB">B</span></div><div class="k">利益相反</div><div class="p"><span class="chip cp">客観性</span><span class="chip ct">自己利益 等</span></div></div>
-      <div class="cell"><div class="n">220<span class="rk rB">B</span></div><div class="k">情報の作成及び提供</div><div class="p"><span class="chip cp">誠実性 等</span><span class="chip ct">自己利益</span><span class="chip ct">不当なプレッシャー</span></div></div>
-      <div class="cell"><div class="n">230<span class="rk rB">B</span></div><div class="k">十分な専門知識に基づく行動</div><div class="p"><span class="chip cp">能力及び正当な注意</span><span class="chip ct">自己利益</span></div></div>
-      <div class="cell"><div class="n">240<span class="rk rC">C</span></div><div class="k">報酬・インセンティブ等の金銭的利害</div><div class="p"><span class="chip cp">客観性</span><span class="chip cp">秘密保持</span><span class="chip ct">自己利益</span><br>✕情報の改ざん・秘密情報の利用</div></div>
-      <div class="cell" style="border:2px solid #dc2626"><div class="n">250<span class="rk rA">A</span></div><div class="k">贈答及び接待を含む勧誘</div><div class="p"><span class="chip cp">誠実性</span><span class="chip cp">客観性</span><span class="chip cp">職業的専門家としての行動</span><br><span class="chip ct">自己利益</span><span class="chip ct">馴れ合い</span><span class="chip ct">不当なプレッシャー</span></div></div>
-      <div class="cell"><div class="n">260<span class="rk rB">B</span></div><div class="k">違法行為への対応</div><div class="p"><span class="chip cp">誠実性</span><span class="chip cp">職業的専門家としての行動</span><span class="chip ct">自己利益</span><span class="chip ct">不当なプレッシャー</span></div></div>
-      <div class="cell"><div class="n">270<span class="rk rB">B</span></div><div class="k">基本原則への違反のプレッシャー</div><div class="p"><span class="chip cp">全般</span><span class="chip ct">不当なプレッシャー</span></div></div>
-    </div>
-  </div>
+<h1>パート2 組織所属の会員　覚えること一覧</h1>
+<div class="sub">監査実務 修了考査対策編テキスト③ 第7章 第3節（⑦-20〜⑦-45、倫理規則セクション200〜280）／ランクはテキストの重要度</div>
+<div class="how"><b>使い方</b>：各セクションは「<b>どの基本原則</b>に、<b>どの阻害要因</b>が生じるか」→「<b>何をしてはならないか／どう対処するか</b>」の順で覚える。<span class="mk">黄色の線</span>は答案に書くキーワード。</div>
 
-  <!-- 250 勧誘 -->
-  <div class="sec" style="background:#fef2f2;border:1.5px solid #fca5a5">
-    <span class="lab" style="background:#dc2626">250 勧誘の判断フロー<small>勧誘＝行動に影響を与える手段としての金品・状況・行動（贈答・接待・寄附・雇用の機会…）</small></span>
-    <div class="row" style="align-items:stretch">
-      <div style="flex:1.35;display:flex;flex-direction:column;gap:.8mm">
-        <div class="box" style="background:#fff"><b class="h">Q1 法令等で禁止されている？（贈収賄など）</b><span class="tag" style="background:#dc2626">YES</span> 関連法令等を<b>遵守</b></div>
-        <div class="arr">▼ NO</div>
-        <div class="box" style="background:#fff"><b class="h">Q2 行動に<span class="red">不適切な影響を与える意図</span>がある？</b>自分がそう結論付ける／<b>第三者テスト</b>でそう結論付けられる可能性が高い<br><span class="tag" style="background:#dc2626">YES</span> 申出も受入れも<span class="red">してはならない</span>（他者に促すのも×）→ 行えば<b>誠実性の原則に違反</b></div>
-        <div class="note" style="padding:0 1mm">意図の判断要因：内容・頻度・価値・累積的影響／時期／慣習か／業務に付随するか／透明性／自分から要求したか／相手の評判 など</div>
-        <div class="arr">▼ NO（意図なし）</div>
-        <div class="box" style="background:#fff"><b class="h">Q3 <span class="nv">社会通念上許容される範囲</span>？（内容・金額・時期・回数・方法を総合勘案）</b><span class="tag" style="background:#15803d">内</span> 阻害要因は一般に<span class="gr">許容可能</span>　<span class="tag" style="background:#dc2626">超</span> どんなセーフガードでも<span class="red">軽減できない</span></div>
-      </div>
-      <div style="flex:1;display:flex;flex-direction:column;gap:1mm">
-        <div class="box" style="background:#fff7ed"><b class="h">意図がなくても生じる阻害要因</b>💰 納入業者から<b>雇用の申出</b> → 自己利益<br>🤝 顧客を<b>定期的にスポーツイベント</b>へ → 馴れ合い<br>⚠️ <b>公になれば不適切</b>とみなされる接待 → 不当なプレッシャー</div>
-        <div class="box" style="background:#ecfdf5"><b class="h" style="color:#15803d">除去し得る対応策</b>勧誘を辞退する（申し出ない）／相手方に係る判断の責任を他の者に移す</div>
-        <div class="box" style="background:#eff6ff"><b class="h" style="color:#1d4e89">セーフガードとなり得る対応策</b>監査役等・上級管理職への<b>透明性</b>／台帳に<b>記録</b>／適切なレビューアーによる<b>レビュー</b>／慈善事業へ<b>寄附</b>して開示／費用を<b>払い戻す</b>／速やかに<b>返却</b></div>
-        <div class="note">家族・近親者による／に対する勧誘にも継続して注意。令和7年度の本試験はパート3版（セクション340）の同じ枠組みで出題。</div>
-      </div>
-    </div>
-  </div>
+<table>
+<thead><tr><th>セクション</th><th>阻害される基本原則／阻害要因</th><th>覚えること</th></tr></thead>
+<tbody>
 
-  <div class="row">
-    <!-- 210 -->
-    <div class="sec" style="background:#f8fafc;border:1px solid #cbd5e1;flex:1">
-      <span class="lab" style="background:#475569">210 利益相反</span>
-      <div class="row" style="gap:1.2mm;margin-bottom:1mm">
-        <div class="box" style="background:#fff;flex:1;text-align:center">🏢⚡🏢<br>利益が相反する<b>複数の組織</b>に<br>同じ事項の業務を提供</div>
-        <div class="box" style="background:#fff;flex:1;text-align:center">🙋⚡🏢<br><b>会員自身の利益</b>と<br>組織の利益が相反</div>
-      </div>
-      <div class="note"><span class="gr">除去</span>：その事項の<b>意思決定への関与をやめる</b><br><span class="nv">セーフガード</span>：権限・義務の見直し・分離／役員等の監督下で実施<br>影響を受ける当事者への<b>開示と同意</b></div>
-    </div>
-    <!-- 220 -->
-    <div class="sec" style="background:#f8fafc;border:1px solid #cbd5e1;flex:1.25">
-      <span class="lab" style="background:#475569">220 誤解を生じさせる情報に気付いたら</span>
-      <div style="display:flex;flex-direction:column;gap:.6mm">
-        <div class="box" style="background:#fff;padding:.9mm 2mm">① 上司・経営者・監査役等と<b>協議</b>し、<b>訂正</b>を要請</div>
-        <div class="box" style="background:#fff;padding:.9mm 2mm">② 組織の方針・<b>内部通報制度</b>を確認</div>
-        <div class="box" style="background:#fff;padding:.9mm 2mm">③ 内部・外部の<b>監査人</b>、<b>法律専門家</b>に相談／<b>利用者に伝えるか</b>判断</div>
-        <div class="box" style="background:#fee2e2;padding:.9mm 2mm">④ それでも駄目なら → 情報への<span class="red">関与を回避</span></div>
-      </div>
-      <div class="note" style="margin-top:.6mm">前提：報告の枠組みに従う／誤導目的で作成・<b>省略</b>しない／実態を明確に。文書化は<b>推奨</b></div>
-    </div>
-  </div>
+<tr>
+<td class="sec"><span class="no">200</span><span class="rk">B</span><span class="tt">概念的枠組みの適用</span></td>
+<td class="th"><span class="l">阻害要因</span><span class="v">5つ全部</span></td>
+<td><ul>
+<li><b>組織所属の会員</b>＝従業員・業務委託契約者・共同経営者・取締役等の役員・自営業者・ボランティア等。法的関係にかかわらず職業倫理上の責任を負う。</li>
+<li><b>倫理的行動を重視する文化を促進する対応策</b>：<span class="mk">倫理教育及び研修</span>／<span class="mk">業績評価及び報酬規準</span>等の管理プロセス／<span class="mk">倫理方針及び内部通報制度</span>／違法行為を防ぐ方針及び手続</li>
+<li><b>阻害要因の例</b>：
+<ul>
+<li>自己利益：組織への金銭的利害・ローン／<b>利益連動型報酬</b>／法人資産の私的利用／供給業者からの贈答</li>
+<li>自己レビュー：買収を決定した本人が、その<b>企業結合の会計処理</b>を決める</li>
+<li>擁護：有利な資金提供を得るため<b>目論見書</b>の情報を操作できる</li>
+</ul></li>
+</ul></td>
+</tr>
 
-  <!-- 260 -->
-  <div class="sec" style="background:#f5f3ff">
-    <span class="lab" style="background:#6d28d9">260 違法行為への対応 ── 立場で責任が違う<small>明らかに重要性のない事項は対象外</small></span>
-    <table>
-      <tr><th style="width:16%"></th><th style="width:50%">👔 上級職の会員（取締役・監査役・執行役員 等）</th><th>👤 上級職以外の会員</th></tr>
-      <tr><td><b>理解</b></td><td>内容・適用される法令・潜在的影響を理解<span class="red">しなければならない</span></td><td>理解するよう<span class="nv">努める</span>（権限と責任の範囲内）</td></tr>
-      <tr><td><b>対処</b></td><td>方針・内部通報制度に従う／上司と協議／<b>監査役等とコミュニケーション</b>／法令遵守／阻止・是正・影響軽減・再発防止・未然防止<br><b>外部監査人</b>への報告の要否を判断</td><td>方針に従って対処、又は<b>上司に報告</b></td></tr>
-      <tr><td><b>その後</b></td><td>組織の対応の適切性を評価 → 公共の利益のための<b>追加的な対応</b>が必要か判断（第三者テスト）</td><td>―</td></tr>
-      <tr><td><b>文書化</b></td><td colspan="2" style="text-align:center">どちらも<b>推奨</b></td></tr>
-    </table>
-  </div>
+<tr>
+<td class="sec"><span class="no">210</span><span class="rk">B</span><span class="tt">利益相反</span></td>
+<td class="th"><span class="l">基本原則</span><span class="v">客観性（＋他の原則も）</span></td>
+<td><ul>
+<li><b>利益相反の2つの型</b>
+<ul>
+<li>特定の事項で利益が相反する<span class="mk">複数の組織</span>に、その事項の業務を提供する</li>
+<li><span class="mk">会員自身の利益</span>と、業務を提供する組織の利益が相反する</li>
+</ul></li>
+<li>判断を危うくする利益相反は<b>回避しなければならない</b>。業務の性質の変化に継続して注意する。</li>
+<li><b>除去し得る対応策</b>：その事項の<span class="mk">意思決定プロセスへの関与をやめる</span></li>
+<li><b>セーフガード</b>：権限・義務の<b>見直し又は分離</b>／役員等の監督下で行うなど<b>適切な監視</b></li>
+<li>影響を受ける当事者への<b>開示</b>と<b>同意</b></li>
+</ul></td>
+</tr>
 
-  <div class="row">
-    <!-- 230 -->
-    <div class="sec" style="background:#ecfeff;flex:1">
-      <span class="lab" style="background:#0e7490">230 専門知識が足りない</span>
-      <div class="note">⏱時間 📄情報 🎓教育訓練 🧰リソース が不足 → <b>能力及び正当な注意</b>に<b>自己利益</b><br>✕ 専門知識・経験を組織に誤解させない<br><span class="nv">セーフガード</span>：他の者の支援・研修／十分な時間の確保<br>対処できなければ<span class="red">辞退</span>を判断（理由を伝える）</div>
-    </div>
-    <!-- 270 -->
-    <div class="sec" style="background:#fff7ed;flex:1.1">
-      <span class="lab" style="background:#c2410c">270 違反のプレッシャー</span>
-      <div class="note">✕ プレッシャーで基本原則に<b>違反しない</b>／他者に<b>与えない</b><br>出どころ：組織内部（上司・同僚）／外部（納入業者・顧客・借入先）／目標達成<br>例：内部監査報告書の隠蔽・作業の不当な削減・業績指標の操作・賄賂・脱税<br>対処：当事者・上司・監査役等・監査人・法律専門家と協議／内部通報<br><span class="gr">除去</span>：<b>担当業務の変更・異動</b>を要請</div>
-    </div>
-  </div>
-</section>
+<tr>
+<td class="sec"><span class="no">220</span><span class="rk">B</span><span class="tt">情報の作成及び提供</span></td>
+<td class="th"><span class="l">阻害要因</span><span class="v">自己利益<br>不当なプレッシャー</span></td>
+<td><ul>
+<li><b>作成・提供時の留意事項</b>：報告の枠組みに従う／誤った方向に導く目的で<span class="mk">作成・提供・省略しない</span>／事実を<b>正確かつ完全</b>に反映し、取引等の<b>実態を明確</b>に示し、<b>適時</b>に分類・記録／過度の影響・依存の回避／バイアスの認識</li>
+<li><b>他者の作業を利用する際の検討要因</b>：その個人・組織の<b>評判、専門知識、利用可能なリソース</b>／適用される職務・職業倫理の基準があるか。テクノロジーのアウトプットも同様に検討。</li>
+<li><b>誤解を生じさせる情報に気付いたら</b>：
+<span class="flow">①上司・経営者・監査役等と協議し訂正を要請 → ②組織の方針・内部通報制度を確認 → ③内部監査人・外部監査人・法律専門家に相談、利用者に伝えるか判断 → ④それでも駄目なら<span class="mk">情報への関与を回避</span></span></li>
+<li>文書化は<b>推奨</b>（事実／関連基準／協議の相手と内容／検討した対応／対処の方法）</li>
+</ul></td>
+</tr>
+
+<tr>
+<td class="sec"><span class="no">230</span><span class="rk">B</span><span class="tt">十分な専門知識に基づく行動</span></td>
+<td class="th"><span class="l">基本原則</span><span class="v">能力及び正当な注意</span><span class="l">阻害要因</span><span class="v">自己利益</span></td>
+<td><ul>
+<li>専門知識・経験の程度について、組織に<b>意図的に誤解を生じさせてはならない</b>。</li>
+<li><b>阻害要因が生じる場合</b>：<span class="mk">時間・情報・教育訓練・リソース</span>が不足しているとき</li>
+<li><b>評価に関連する事項</b>：他の職員等と協働する程度／組織内での相対的な職位／監督と査閲の水準</li>
+<li><b>セーフガード</b>：専門知識を有する他の者からの<b>支援又は研修</b>／<b>十分な時間</b>の確保</li>
+<li>対処できなければ<span class="mk">辞退</span>を判断し、辞退するなら<b>理由を伝える</b>。</li>
+</ul></td>
+</tr>
+
+<tr>
+<td class="sec"><span class="no">240</span><span class="rk">C</span><span class="tt">報酬やインセンティブを含む金銭的利害</span></td>
+<td class="th"><span class="l">基本原則</span><span class="v">客観性・秘密保持</span><span class="l">阻害要因</span><span class="v">自己利益</span></td>
+<td><ul>
+<li>自己や他者の利益のために<span class="mk">情報を改ざん</span>し、<span class="mk">秘密情報を利用</span>してはならない。</li>
+<li>状況の例：価格に影響する情報を操作する動機と機会／利益連動型報酬／ストック・オプション／業績目標や株価最大化に連動する報酬</li>
+</ul></td>
+</tr>
+
+<tr class="hi">
+<td class="sec"><span class="no">250</span><span class="rk A">A</span><span class="tt">贈答及び接待を含む勧誘</span></td>
+<td class="th"><span class="l">基本原則</span><span class="v">誠実性・客観性・職業的専門家としての行動</span><span class="l">阻害要因</span><span class="v">自己利益・馴れ合い・不当なプレッシャー</span></td>
+<td><ul>
+<li><b>勧誘</b>＝他の個人の行動に影響を与える手段として利用される<b>金品、状況又は行動</b>（贈答・接待・寄附・親密性や忠誠心の要求・雇用の機会・優先的取扱い）</li>
+<li><b>法令等で禁止</b>（贈収賄等）→ 関連法令等を遵守</li>
+<li><b>不適切な影響を与える意図がある</b>（自ら結論付ける、又は<b>第三者テスト</b>でそう結論付けられる可能性が高い）→ 申出・受入れ・他者に促すことを<span class="mk">してはならない</span>。行えば<span class="mk">誠実性の原則に違反</span>。
+<ul><li>意図の判断要因：勧誘の内容・頻度・価値・累積的影響／時期／慣習か／業務に付随するか／個人限定か／職位／相手の方針違反か／透明性／要求したか／相手の評判</li>
+<li>意図ある申出を受けた場合のセーフガード：監査役等・上級管理職に<b>通知</b>／相手との関係を<b>修正又は解消</b></li></ul></li>
+<li><b>意図がない</b> → <span class="mk">社会通念上許容される範囲</span>なら阻害要因は一般に許容可能（内容・金額・時期・回数・方法を総合勘案）。<b>範囲を超えれば、どんなセーフガードでも軽減できない</b>。</li>
+<li><b>意図がなくても生じる例</b>：納入業者からの雇用の申出（自己利益）／顧客等を定期的にスポーツイベントへ（馴れ合い）／公になれば不適切とみなされる接待（不当なプレッシャー）</li>
+<li><b>除去し得る対応策</b>：勧誘を<b>辞退</b>する（申し出ない）／相手に係る判断の<b>責任を他の者に移す</b></li>
+<li><b>セーフガード</b>：監査役等・上級管理職への<b>透明性</b>／管理台帳への<b>記録</b>／適切なレビューアーの<b>レビュー</b>／慈善事業へ<b>寄附</b>して開示／費用の<b>払戻し</b>／速やかに<b>返却</b></li>
+<li>家族・近親者による、又はそれらに対する勧誘にも継続して注意する。</li>
+</ul></td>
+</tr>
+
+<tr>
+<td class="sec"><span class="no">260</span><span class="rk">B</span><span class="tt">違法行為への対応</span></td>
+<td class="th"><span class="l">基本原則</span><span class="v">誠実性・職業的専門家としての行動</span><span class="l">阻害要因</span><span class="v">自己利益・不当なプレッシャー</span></td>
+<td><ul>
+<li>対象法令：①財務諸表の重要な金額・開示に直接影響する法令　②直接影響しないが事業運営・継続や重大な罰則回避に必要な法令。<b>明らかに重要性のない事項は対象外</b>。</li>
+<li><b>上級職の会員</b>（取締役・監査役・執行役・執行役員等）：
+<ul>
+<li>内容・適用法令・潜在的影響を<span class="mk">理解しなければならない</span></li>
+<li>方針・内部通報制度に従って対処、又は上司と協議 → 適切な措置：<span class="mk">監査役等とのコミュニケーション</span>／法令遵守／阻止・是正・影響軽減／再発リスクの軽減／未然防止</li>
+<li><b>外部監査人</b>への報告が必要か判断</li>
+<li>組織の対応の適切性を評価し、公共の利益のための<b>追加的な対応</b>が必要か判断（第三者テスト）</li>
+</ul></li>
+<li><b>上級職以外の会員</b>：理解するよう<span class="mk">努める</span>（権限と責任の範囲内）→ 方針に従って対処、又は<span class="mk">上司に報告</span></li>
+<li>文書化はどちらも<b>推奨</b></li>
+</ul></td>
+</tr>
+
+<tr>
+<td class="sec"><span class="no">270</span><span class="rk">B</span><span class="tt">基本原則への違反のプレッシャー</span></td>
+<td class="th"><span class="l">阻害要因</span><span class="v">不当なプレッシャー（ほか）</span></td>
+<td><ul>
+<li>してはならないこと：他者からのプレッシャーで<span class="mk">基本原則に違反する</span>こと／他者を違反させる<span class="mk">プレッシャーを与える</span>こと</li>
+<li>プレッシャーの出どころ：<b>組織内部</b>（同僚・上司）／<b>外部</b>（納入業者・顧客・借入先）／<b>目標達成や期待</b></li>
+<li>例：利益相反に関連するもの／不都合な内部監査報告書の隠蔽／作業の不適切な削減・非現実的な期限／業績指標の操作／賄賂・不適切な勧誘／脱税</li>
+<li>協議・相談先：プレッシャーを与えている者／上司／上位の経営管理者・内部外部の監査人・監査役等／内部通報制度／同僚・人事担当者・法律専門家</li>
+<li><b>除去し得る対応策</b>：<span class="mk">担当業務の変更・人事異動</span>を要請</li>
+</ul></td>
+</tr>
+
+<tr>
+<td class="sec"><span class="no">280</span><span class="rk">－</span><span class="tt">タックス・プランニング業務</span></td>
+<td class="th"></td>
+<td>テキストでは「主要な規定のみ押さえておけば修了考査の対策上問題ない」とされている。後回しでよい。</td>
+</tr>
+
+</tbody>
+</table>
+<div class="foot">令和7年度の本試験（第九問 問題2）では、パート3版の勧誘（セクション340）が同じ枠組みで出題された。</div>
 </body></html>
