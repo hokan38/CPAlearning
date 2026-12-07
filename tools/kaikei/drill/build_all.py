@@ -35,7 +35,7 @@ h2.toc { break-before:page; }
 .lead { font-size:8.8pt; padding:6pt 9pt; border-left:3px solid #c1121f; background:#fdf1f2; margin:0 0 12pt; line-height:1.6; }
 .item { margin:0 0 16pt; break-inside:avoid; }
 .rk { display:inline-block; font-size:7.5pt; font-weight:bold; color:#fff; padding:0 5pt; border-radius:2pt; margin-right:6pt; vertical-align:1pt; }
-.rkA { background:#c1121f; } .rkB { background:#8a1c26; }
+.rkA { background:#c1121f; } .rkAB { background:#a3172a; } .rkB { background:#8a1c26; } .rkBC { background:#7a5a5e; } .rkC { background:#8c8c8c; } .rkK { background:#fff; color:#666; border:0.6pt solid #999; }
 .ron { font-size:7.8pt; color:#8a1c26; margin:0 0 3pt; line-height:1.4; }
 .ron b { font-weight:bold; margin-right:4pt; } .ron span { color:#999; margin-left:6pt; }
 .row { display:grid; grid-template-columns: 1fr 1fr; column-gap:0; margin:0 0 14pt; break-inside:avoid; }
@@ -99,6 +99,8 @@ def counts(sub):
 
 ITEM_RE = re.compile(r'<div class="item">\s*(<div class="th">.*?</div>)\s*(<div class="q">.*?</div>)\s*(<div class="a">.*?)(<div class="pt">.*?</div>)?\s*</div>(?=\s*(?:<div class="item">|<div class="pb">|<h2|</section>))', re.S)
 
+TBR = json.load(open(os.path.join(HERE, "tb_rank.json")))  # 教科書の章目次の重要度（map_tb_rank.py で作成）
+RK_CLS = {"A": "A", "A～B": "AB", "B": "B", "B～C": "BC", "C": "C", "知識整理": "K"}
 ORDER_FILE = os.path.join(HERE, "frag", "order.json")
 ORDER = json.load(open(ORDER_FILE)) if os.path.exists(ORDER_FILE) else {}
 
@@ -126,47 +128,57 @@ def chap_key(fr):
     return m.group(1) if m else f'ch{fr["num"]:02d}'
 
 def chap_items(fr):
-    """章内の重要度A・Bの問を、本文と同じ並び（教科書の論点順）で返す。"""
+    """章内の全問（重要度A・B・C）を、本文と同じ並び（教科書の論点順）で返す。番号は「章-通し番号」。"""
     key = chap_key(fr)
     info = {}
     for mm in ITEM_RE.finditer(fr["html"]):
         th = mm.group(1)
-        m = re.match(r'<div class="th">([AB]-\d+)　([^<]*)(?:<span>([^<]*)</span>)?', th)
+        m = re.match(r'<div class="th">([ABC]-\d+)　([^<]*)(?:<span>([^<]*)</span>)?', th)
         if not m:
             continue
         lab, title, yr = m.group(1), m.group(2).strip(), m.group(3) or ""
         r = next((r for r in ORDER.get(key, []) if r["label"] == lab), {})
-        info[lab] = {"label": lab, "title": title, "yr": yr, "years": years_of(yr),
+        rank = TBR.get(key, {}).get(lab, {}).get("rank", "?")
+        info[lab] = {"label": lab, "title": title, "yr": yr, "years": years_of(yr), "rank": rank,
+                     "rcls": RK_CLS.get(rank, "C"),
                      "sec": (r.get("ronten") or "").split("›")[0].strip(), "anchor": f"q-{key}-{lab}"}
     order = [r["label"] for r in ORDER.get(key, []) if r["label"] in info]
     order += [l for l in info if l not in order]
-    return [info[l] for l in order]
+    out = [info[l] for l in order]
+    for i, it in enumerate(out, 1):
+        it["no"] = f'{fr["num"]}-{i}'
+    return out
 
-def to_spread(html):
-    """章内の問を教科書の論点順（order.json）に並べ替え、各問を「左＝問題／右＝解答例」の1行(.row)に変換する。
-    重要度Cは収録しない。各問の見出しに重要度バッジ(A/B)を付ける。"""
-    m = re.search(r'<section class="chap" id="(ch\d+)">', html)
-    key = m.group(1) if m else None
+def rank_counts(items):
+    c = {}
+    for it in items:
+        c[it["rank"]] = c.get(it["rank"], 0) + 1
+    return "・".join(f"{k} {c[k]}問" for k in ("A", "A～B", "B", "B～C", "C", "知識整理") if k in c)
+
+def to_spread(fr):
+    """章内の全問を教科書の論点順（order.json）に並べ、各問を「左＝問題／右＝解答例」の1行(.row)に変換する。
+    各問の見出しに教科書の重要度バッジと「章-通し番号」を付ける。"""
+    html = fr["html"]
+    key = chap_key(fr)
     head = html[:html.index("<h2")] if "<h2" in html else html
-    head = re.sub(r'C\s*\d+問', 'C 収録なし', head)
+    items = chap_items(fr)
+    head = re.sub(r'重要度A\s*\d+問／B\s*\d+問／C\s*\d+問', f'全{len(items)}問（教科書の重要度 {rank_counts(items)}）', head)
+    meta = {it["label"]: it for it in items}
     blocks = {}
     for mm in ITEM_RE.finditer(html):
         lab = re.match(r'<div class="th">([ABC]-\d+)', mm.group(1)).group(1)
-        if lab.startswith("C"):
-            continue
+        it = meta[lab]
         th, q, a, pt = mm.group(1), mm.group(2), mm.group(3), mm.group(4) or ""
         if not a.rstrip().endswith("</div>"):
             a = a + "</div>"
-        rk = lab[0]
-        th = th.replace(f'<div class="th">{lab}', f'<div class="th"><span class="rk rk{rk}">重要度{rk}</span>{lab}', 1)
+        badge = "知識整理" if it["rank"] == "知識整理" else f'重要度{it["rank"]}'
+        th = th.replace(f'<div class="th">{lab}', f'<div class="th"><span class="rk rk{it["rcls"]}">{badge}</span>{it["no"]}', 1)
         info = next((r for r in ORDER.get(key, []) if r["label"] == lab), None)
         ron = (f'<div class="ron"><b>論点</b>{info["ronten"]}<span>教科書 {info["tbpage"]}</span></div>'
                if info and info.get("ronten") else "")
-        blocks[lab] = (f'<div class="row" id="q-{key}-{lab}"><div class="left">{ron}{th}{q}</div>'
+        blocks[lab] = (f'<div class="row" id="{it["anchor"]}"><div class="left">{ron}{th}{q}</div>'
                        f'<div class="right">{a}{pt}</div></div>')
-    order = [r["label"] for r in ORDER.get(key, []) if r["label"] in blocks]
-    order += [l for l in blocks if l not in order]
-    return head + "".join(blocks[l] for l in order) + "</section>\n"
+    return head + "".join(blocks[it["label"]] for it in items) + "</section>\n"
 
 def build_html(frags, pages=None):
     """pages: アンカー名 → ページ番号（1始まり）。目次のページ番号に使う。"""
@@ -174,40 +186,42 @@ def build_html(frags, pages=None):
     rows = []
     for fr in frags:
         key = chap_key(fr)
-        a, b, c = counts(fr["sub"])
+        items = chap_items(fr)
         cy = chap_years(fr["sub"])
         cnt = f"出題{len(cy)}回" if cy else "出題なし"
         rows.append(f'<a class="tr ch" href="#{key}"><span class="t">{fr["title"]}</span>'
-                    f'<span class="y">{cnt}｜A{a}・B{b}</span><span class="n">{pages.get(key, "")}</span></a>')
+                    f'<span class="y">{cnt}｜{len(items)}問</span><span class="n">{pages.get(key, "")}</span></a>')
         last = None
-        for it in chap_items(fr):
+        for it in items:
             if it["sec"] and it["sec"] != last:
                 rows.append(f'<div class="tr sec">{it["sec"]}</div>')
                 last = it["sec"]
             n = len(it["years"])
             yr = f'{it["yr"]}<b>{n}回</b>' if n else '<i>—</i>'
-            rows.append(f'<a class="tr" href="#{it["anchor"]}"><span class="rk rk{it["label"][0]}">{it["label"][0]}</span>'
-                        f'<span class="t">{it["label"]}　{it["title"]}</span><span class="y">{yr}</span>'
+            rows.append(f'<a class="tr" href="#{it["anchor"]}"><span class="rk rk{it["rcls"]}">{"知識" if it["rank"] == "知識整理" else it["rank"]}</span>'
+                        f'<span class="t">{it["no"]}　{it["title"]}</span><span class="y">{yr}</span>'
                         f'<span class="n">{pages.get(it["anchor"], "")}</span></a>')
     toc_html = '<div class="tocwrap">' + "".join(rows) + '</div>'
-    total = sum(len(re.findall(r'<div class="th">[AB]-', fr["html"])) for fr in frags)
+    total = sum(len(chap_items(fr)) for fr in frags)
     html = f"""<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>会計実務 論述ドリル 全章</title><style>{CSS}</style></head><body>
 <h1 class="cover">会計実務 論述ドリル</h1>
-<div class="cover-sub">修了考査対策編 全章｜重要度A・B｜問題文＋解答例（要旨・答案文・解説）｜全{total}問</div>
+<div class="cover-sub">修了考査対策編 全章｜問題文＋解答例（要旨・答案文・解説）｜全{total}問</div>
 <div class="cover-wrap"><div class="lead"><b>使い方</b><br>
 ⓪見開き構成。左ページが問題、右ページが解答例。右を隠して左だけ読み、書いてから右を開く。<br>
-①問題文を読み、解答例を隠して6分で答案を書く。Aは全文、Bは骨子。<br>
+①問題文を読み、解答例を隠して6分で答案を書く。重要度A・A～Bは全文、Bは骨子、C・知識整理は要旨が言えればよい。<br>
 ②解答例は論点ごとの枠に分かれている。枠の見出し（太字）が要旨、枠の中の文章が答案にそのまま書ける文章。枠を上から順につなげると1つの答案になる。枠の下の「解説」は答案に書かなくてよい補足・背景。<br>
 ②′末尾の「入れる語」が自分の答案に入っていれば合格。<br>
-③章内の問は教科書の論点順（記載順）に並べ、各問の上に該当する教科書の見出しとページを付けている。各問の左上のバッジが重要度（A＝白紙に書けるまで、B＝骨子が書ければよい）。2周目からはAだけ書き、Bは読んで再現できるかを確認する。<br>
+③章内の問は教科書の論点順（記載順）に並べ、各問の上に該当する教科書の見出しとページを付けている。各問の左上のバッジが教科書の重要度、その右が問番号（章-通し番号）。2周目からはA・A～Bだけ書き、Bは読んで再現できるかを確認する。<br>
 ④章の順番は教科書どおり。先にやるなら出題頻度の高い章（企業結合・金融商品・収益認識・連結・税効果・退職給付）から。</div>
-<div class="lead" style="background:#f4f4f4;border-color:#888"><b>重要度の意味</b><br>
-A＝過去に記述で問われた、または講師が「復元できるように」と指示した論点。白紙に書けるまで。<br>
-B＝合格のために説明できる必要がある論点。骨子が書ければよい。<br>
-重要度C（費用対効果の低い論点）は本書には収録していない。</div></div>
+<div class="lead" style="background:#f4f4f4;border-color:#888"><b>重要度の意味（教科書の各章の目次に記載の重要度）</b><br>
+A＝過去の出題実績や他の論点との関連性から、最優先に押さえなければならない論点。<br>
+B＝合格のために押さえる必要がある論点。ここまでは守備範囲に入れておく。<br>
+C＝出題実績・関連性・難易度などから、優先的に押さえる必要はない論点。<br>
+知識整理＝有しておくべき知識として、ひと通り確認しておきたい部分。<br>
+A～B・B～Cは教科書の表示どおり。各問は、その問が扱う教科書の見出しの重要度を表示している。</div></div>
 <h2 class="toc">目次<span>各問の右に過去の出題年度と回数（平26〜令7の修了考査）、右端がページ。タップでその問へ飛ぶ。</span></h2>
 {toc_html}
-{''.join(to_spread(fr["html"]) for fr in frags)}
+{''.join(to_spread(fr) for fr in frags)}
 <p class="foot">出典：CPA会計学院 修了考査対策講座2026 会計実務テキスト（講義反映版）、講義音声、修了考査過去問解答例。</p>
 </body></html>"""
     return html
@@ -244,7 +258,7 @@ def build_outline(doc, frags, pages):
             if it["sec"] and it["sec"] != last:
                 toc.append([2, it["sec"], pg]); last = it["sec"]
             n = len(it["years"])
-            toc.append([3 if it["sec"] else 2, f'{it["label"]} {it["title"]}' + (f"（出題{n}回）" if n else ""), pg])
+            toc.append([3 if it["sec"] else 2, f'{it["no"]} {it["title"]}〔{it["rank"]}〕' + (f"（出題{n}回）" if n else ""), pg])
     doc.set_toc(toc)
     return toc
 

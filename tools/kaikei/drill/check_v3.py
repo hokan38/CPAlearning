@@ -74,7 +74,7 @@ new, old = items(s), items(o)
 if list(new) != list(old):
     err.append(f"問の並び・数が元と違う: 元{list(old)} / 新{list(new)}")
 
-LIM = {"A": (330, 480), "B": (280, 430)}
+LIM = {"A": (330, 480), "B": (280, 430), "C": (250, 380)}
 lens = []
 for lab, b in new.items():
     ob = old.get(lab, "")
@@ -83,10 +83,6 @@ for lab, b in new.items():
         y = re.search(rf'<div class="{cls}">(.*?)</div>', ob, re.S)
         if (x.group(1) if x else None) != (y.group(1) if y else None):
             err.append(f"{lab} .{cls} が元と違う（変えてはいけない）")
-    if lab.startswith("C"):
-        if b != ob:
-            warn.append(f"{lab} Cランクは元のまま残す")
-        continue
     if 'class="nt"' in b:
         err.append(f"{lab} .nt（補足）が残っている → 解説に統合する")
     boxes = re.findall(r'<div class="std( jp| ifrs)?"><span class="tag">([^<]+)</span><b>([^<]+)</b>\s*(.*?)</div>', b, re.S)
