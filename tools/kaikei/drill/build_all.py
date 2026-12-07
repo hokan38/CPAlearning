@@ -71,6 +71,14 @@ table.toc { border-collapse:collapse; width:100%; font-size:9.5pt; }
 table.toc td { padding:3pt 4pt; border-bottom:0.5pt dotted #bbb; vertical-align:top; }
 table.toc td.n { text-align:right; width:36pt; white-space:nowrap; }
 table.toc td.c { width:130pt; color:#555; font-size:8.5pt; white-space:nowrap; }
+.tocwrap { column-count:2; column-gap:26pt; column-rule:0.5pt solid #ddd; font-size:8.3pt; line-height:1.35; }
+a.tr, div.tr { display:flex; align-items:baseline; gap:5pt; padding:1.6pt 2pt; border-bottom:0.4pt dotted #ccc; break-inside:avoid; color:#222; text-decoration:none; }
+a.tr .t { flex:1; } a.tr .y { color:#555; font-size:7.6pt; white-space:nowrap; } a.tr .y b { color:#c1121f; margin-left:4pt; } a.tr .y i { color:#bbb; font-style:normal; }
+a.tr .n { width:22pt; text-align:right; white-space:nowrap; color:#333; }
+a.tr .rk { margin-right:0; font-size:6.8pt; padding:0 3pt; }
+a.tr.ch { font-weight:bold; font-size:9.3pt; color:#c1121f; border-bottom:1pt solid #c1121f; margin-top:7pt; break-after:avoid; }
+a.tr.ch .y { color:#c1121f; font-size:7.8pt; font-weight:normal; }
+div.tr.sec { color:#8a1c26; font-size:7.6pt; border:none; padding:3pt 2pt 0; break-after:avoid; }
 .foot { font-size:7pt; color:#777; margin-top:8pt; }
 """
 
@@ -94,6 +102,46 @@ ITEM_RE = re.compile(r'<div class="item">\s*(<div class="th">.*?</div>)\s*(<div 
 ORDER_FILE = os.path.join(HERE, "frag", "order.json")
 ORDER = json.load(open(ORDER_FILE)) if os.path.exists(ORDER_FILE) else {}
 
+
+YEAR_RE = re.compile(r"平\d+|令元|令\d+")
+
+def years_of(text):
+    """「平26・令3」等から出題年度のリスト（重複なし・出現順）を返す。"""
+    out = []
+    for y in YEAR_RE.findall(text or ""):
+        if y not in out:
+            out.append(y)
+    return out
+
+def chap_years(sub):
+    """章見出しの「出題実績：…」から出題年度を返す（「なし」「直接の出題なし」は0回）。"""
+    m = re.search(r"出題実績：([^｜]*)", sub)
+    t = m.group(1) if m else ""
+    if re.match(r"\s*(直接の出題)?なし", t):
+        return []
+    return years_of(re.split(r"[（(。]", t)[0])
+
+def chap_key(fr):
+    m = re.search(r'<section class="chap" id="(ch\d+)">', fr["html"])
+    return m.group(1) if m else f'ch{fr["num"]:02d}'
+
+def chap_items(fr):
+    """章内の重要度A・Bの問を、本文と同じ並び（教科書の論点順）で返す。"""
+    key = chap_key(fr)
+    info = {}
+    for mm in ITEM_RE.finditer(fr["html"]):
+        th = mm.group(1)
+        m = re.match(r'<div class="th">([AB]-\d+)　([^<]*)(?:<span>([^<]*)</span>)?', th)
+        if not m:
+            continue
+        lab, title, yr = m.group(1), m.group(2).strip(), m.group(3) or ""
+        r = next((r for r in ORDER.get(key, []) if r["label"] == lab), {})
+        info[lab] = {"label": lab, "title": title, "yr": yr, "years": years_of(yr),
+                     "sec": (r.get("ronten") or "").split("›")[0].strip(), "anchor": f"q-{key}-{lab}"}
+    order = [r["label"] for r in ORDER.get(key, []) if r["label"] in info]
+    order += [l for l in info if l not in order]
+    return [info[l] for l in order]
+
 def to_spread(html):
     """章内の問を教科書の論点順（order.json）に並べ替え、各問を「左＝問題／右＝解答例」の1行(.row)に変換する。
     重要度Cは収録しない。各問の見出しに重要度バッジ(A/B)を付ける。"""
@@ -114,18 +162,34 @@ def to_spread(html):
         info = next((r for r in ORDER.get(key, []) if r["label"] == lab), None)
         ron = (f'<div class="ron"><b>論点</b>{info["ronten"]}<span>教科書 {info["tbpage"]}</span></div>'
                if info and info.get("ronten") else "")
-        blocks[lab] = (f'<div class="row"><div class="left">{ron}{th}{q}</div>'
+        blocks[lab] = (f'<div class="row" id="q-{key}-{lab}"><div class="left">{ron}{th}{q}</div>'
                        f'<div class="right">{a}{pt}</div></div>')
     order = [r["label"] for r in ORDER.get(key, []) if r["label"] in blocks]
     order += [l for l in blocks if l not in order]
     return head + "".join(blocks[l] for l in order) + "</section>\n"
 
 def build_html(frags, pages=None):
-    toc_rows = []
+    """pages: アンカー名 → ページ番号（1始まり）。目次のページ番号に使う。"""
+    pages = pages or {}
+    rows = []
     for fr in frags:
+        key = chap_key(fr)
         a, b, c = counts(fr["sub"])
-        pg = pages.get(fr["num"], "") if pages else ""
-        toc_rows.append(f'<tr><td>{fr["title"]}</td><td class="c">A{a}・B{b}</td><td class="n">{pg}</td></tr>')
+        cy = chap_years(fr["sub"])
+        cnt = f"出題{len(cy)}回" if cy else "出題なし"
+        rows.append(f'<a class="tr ch" href="#{key}"><span class="t">{fr["title"]}</span>'
+                    f'<span class="y">{cnt}｜A{a}・B{b}</span><span class="n">{pages.get(key, "")}</span></a>')
+        last = None
+        for it in chap_items(fr):
+            if it["sec"] and it["sec"] != last:
+                rows.append(f'<div class="tr sec">{it["sec"]}</div>')
+                last = it["sec"]
+            n = len(it["years"])
+            yr = f'{it["yr"]}<b>{n}回</b>' if n else '<i>—</i>'
+            rows.append(f'<a class="tr" href="#{it["anchor"]}"><span class="rk rk{it["label"][0]}">{it["label"][0]}</span>'
+                        f'<span class="t">{it["label"]}　{it["title"]}</span><span class="y">{yr}</span>'
+                        f'<span class="n">{pages.get(it["anchor"], "")}</span></a>')
+    toc_html = '<div class="tocwrap">' + "".join(rows) + '</div>'
     total = sum(len(re.findall(r'<div class="th">[AB]-', fr["html"])) for fr in frags)
     html = f"""<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>会計実務 論述ドリル 全章</title><style>{CSS}</style></head><body>
 <h1 class="cover">会計実務 論述ドリル</h1>
@@ -141,8 +205,8 @@ def build_html(frags, pages=None):
 A＝過去に記述で問われた、または講師が「復元できるように」と指示した論点。白紙に書けるまで。<br>
 B＝合格のために説明できる必要がある論点。骨子が書ければよい。<br>
 重要度C（費用対効果の低い論点）は本書には収録していない。</div></div>
-<h2 class="toc">目次</h2>
-<table class="toc">{''.join(toc_rows)}</table>
+<h2 class="toc">目次<span>各問の右に過去の出題年度と回数（平26〜令7の修了考査）、右端がページ。タップでその問へ飛ぶ。</span></h2>
+{toc_html}
 {''.join(to_spread(fr["html"]) for fr in frags)}
 <p class="foot">出典：CPA会計学院 修了考査対策講座2026 会計実務テキスト（講義反映版）、講義音声、修了考査過去問解答例。</p>
 </body></html>"""
@@ -155,46 +219,32 @@ def render(html):
                    check=True, capture_output=True)
     return pymupdf.open(OUT_PDF)
 
-def chapter_pages(doc, frags):
-    pages = {}
-    for fr in frags:
-        key = fr["title"].split("　")[0]  # 第N章
-        for i in range(doc.page_count):
-            big = "".join(sp["text"] for b in doc[i].get_text("dict")["blocks"]
-                          for l in b.get("lines", []) for sp in l["spans"] if 14 < sp["size"] < 16)
-            if big.startswith(key):
-                pages[fr["num"]] = i + 1; break
-    return pages
+def anchor_pages(doc):
+    """Chromeが書き出す名前付きリンク先（id）→ ページ番号（1始まり）。"""
+    out = {}
+    for name, d in doc.resolve_names().items():
+        if isinstance(d, dict) and d.get("page", -1) >= 0:
+            out[name] = d["page"] + 1
+    return out
 
-def build_outline(doc, frags, pages, include_toc=True):
-    """GoodNotes等で見えるPDFアウトライン: 章 > 節（教科書の見出し） > 各問（重要度A・B、教科書の論点順）。"""
-    toc = []
-    page_texts = [re.sub(r"\s+", "", doc[i].get_text()) for i in range(doc.page_count)]
-    if include_toc:
-        toc.append([1, "目次", 2])
+def build_outline(doc, frags, pages):
+    """GoodNotes等で見えるPDFアウトライン: 目次 / 章（出題回数） > 節 > 各問（出題回数）。"""
+    toc = [[1, "目次", 2]]
     for fr in frags:
-        start = pages.get(fr["num"])
-        if not start:
+        key = chap_key(fr)
+        if key not in pages:
             continue
-        toc.append([1, fr["title"].replace("\u3000", " "), start])
-        m = re.search(r'<section class="chap" id="(ch\d+)">', fr["html"])
-        key = m.group(1) if m else None
-        titles = dict(re.findall(r'<div class="th">([AB]-\d+)\u3000([^<]*)', fr["html"]))
-        order = [r for r in ORDER.get(key, []) if r["label"] in titles]
-        order += [{"label": l, "ronten": ""} for l in titles if l not in [r["label"] for r in order]]
-        cur, last_sec = start - 1, None
-        for r in order:
-            lab, title = r["label"], titles[r["label"]].strip()
-            k = re.sub(r"\s+", "", lab + title)[:14]
-            pg = next((i for i in range(cur, doc.page_count) if k in page_texts[i]), None)
-            if pg is None:
+        cy = chap_years(fr["sub"])
+        toc.append([1, fr["title"].replace("　", " ") + (f"（出題{len(cy)}回）" if cy else ""), pages[key]])
+        last = None
+        for it in chap_items(fr):
+            pg = pages.get(it["anchor"])
+            if not pg:
                 continue
-            cur = pg
-            sec = (r.get("ronten") or "").split("›")[0].strip()
-            if sec and sec != last_sec:
-                toc.append([2, sec, pg + 1])
-                last_sec = sec
-            toc.append([3 if sec else 2, f"{lab} {title}", pg + 1])
+            if it["sec"] and it["sec"] != last:
+                toc.append([2, it["sec"], pg]); last = it["sec"]
+            n = len(it["years"])
+            toc.append([3 if it["sec"] else 2, f'{it["label"]} {it["title"]}' + (f"（出題{n}回）" if n else ""), pg])
     doc.set_toc(toc)
     return toc
 
@@ -207,20 +257,27 @@ def stamp_page_numbers(doc):
 def main():
     frags = load_frags()
     print("chapters:", [f["num"] for f in frags])
-    doc = render(build_html(frags))
-    pages = chapter_pages(doc, frags)
-    doc.close()
-    doc = render(build_html(frags, pages))
-    pages2 = chapter_pages(doc, frags)
-    if pages2 != pages:  # 目次のページ数が変わってずれた場合はもう一度
-        doc.close(); doc = render(build_html(frags, pages2)); pages = pages2
-    outline = build_outline(doc, frags, pages)
+    pages = {}
+    for _ in range(4):  # 目次のページ番号を入れると目次の長さが変わり得るので、安定するまで繰り返す
+        doc = render(build_html(frags, pages))
+        new = anchor_pages(doc)
+        if new == pages:
+            break
+        pages = new
+        doc.close()
+    need = [chap_key(fr) for fr in frags] + [it["anchor"] for fr in frags for it in chap_items(fr)]
+    miss = [x for x in need if x not in pages]
+    if miss:
+        print("ページが取れなかったアンカー:", miss[:10], len(miss))
+    build_outline(doc, frags, pages)
     stamp_page_numbers(doc)
     doc.save(OUT_PDF + ".tmp", garbage=3, deflate=True)
     doc.close(); os.replace(OUT_PDF + ".tmp", OUT_PDF)
     d = pymupdf.open(OUT_PDF)
-    print("pages:", d.page_count, "size MB:", round(os.path.getsize(OUT_PDF) / 1e6, 2), "outline entries:", len(d.get_toc()))
-    for fr in frags: print(f'  {fr["title"]}: p.{pages.get(fr["num"])}')
+    nlinks = sum(len(pg.get_links()) for pg in d)
+    print("pages:", d.page_count, "size MB:", round(os.path.getsize(OUT_PDF) / 1e6, 2),
+          "outline entries:", len(d.get_toc()), "links:", nlinks)
+    for fr in frags: print(f'  {fr["title"]}: p.{pages.get(chap_key(fr))}')
 
 if __name__ == "__main__":
     main()
