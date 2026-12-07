@@ -5,7 +5,7 @@ import glob, json, os, re, subprocess, sys
 import pymupdf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FRAG = os.environ.get("DRILL_FRAG") or os.path.join(HERE, "frag")
+FRAG = os.environ.get("DRILL_FRAG") or os.path.join(HERE, "frag_v3")  # 第3版（枠形式）。旧版は frag/
 def _find_chrome():
     import glob
     for pat in ("/opt/pw-browsers/chromium_headless_shell-*/chrome-*/chrome-headless-shell",
@@ -129,11 +129,12 @@ def build_html(frags, pages=None):
     total = sum(len(re.findall(r'<div class="th">[AB]-', fr["html"])) for fr in frags)
     html = f"""<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>会計実務 論述ドリル 全章</title><style>{CSS}</style></head><body>
 <h1 class="cover">会計実務 論述ドリル</h1>
-<div class="cover-sub">修了考査対策編 全章｜重要度A・B｜問題文＋解答例文｜全{total}問</div>
+<div class="cover-sub">修了考査対策編 全章｜重要度A・B｜問題文＋解答例（要旨・答案文・解説）｜全{total}問</div>
 <div class="cover-wrap"><div class="lead"><b>使い方</b><br>
 ⓪見開き構成。左ページが問題、右ページが解答例。右を隠して左だけ読み、書いてから右を開く。<br>
 ①問題文を読み、解答例を隠して6分で答案を書く。Aは全文、Bは骨子。<br>
-②解答例と照合し、末尾の「入れる語」が答案に入っていれば合格。<br>
+②解答例は論点ごとの枠に分かれている。枠の見出し（太字）が要旨、枠の中の文章が答案にそのまま書ける文章。枠を上から順につなげると1つの答案になる。枠の下の「解説」は答案に書かなくてよい補足・背景。<br>
+②′末尾の「入れる語」が自分の答案に入っていれば合格。<br>
 ③章内の問は教科書の論点順（記載順）に並べ、各問の上に該当する教科書の見出しとページを付けている。各問の左上のバッジが重要度（A＝白紙に書けるまで、B＝骨子が書ければよい）。2周目からはAだけ書き、Bは読んで再現できるかを確認する。<br>
 ④章の順番は教科書どおり。先にやるなら出題頻度の高い章（企業結合・金融商品・収益認識・連結・税効果・退職給付）から。</div>
 <div class="lead" style="background:#f4f4f4;border-color:#888"><b>重要度の意味</b><br>
