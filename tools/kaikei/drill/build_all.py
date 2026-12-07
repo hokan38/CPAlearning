@@ -5,7 +5,7 @@ import glob, json, os, re, subprocess, sys
 import pymupdf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FRAG = os.path.join(HERE, "frag")
+FRAG = os.environ.get("DRILL_FRAG") or os.path.join(HERE, "frag")
 def _find_chrome():
     import glob
     for pat in ("/opt/pw-browsers/chromium_headless_shell-*/chrome-*/chrome-headless-shell",
@@ -14,8 +14,8 @@ def _find_chrome():
         if hits: return hits[-1]
     return "/opt/pw-browsers/chromium/chrome"
 CHROME = _find_chrome()
-OUT_HTML = os.path.join(HERE, "all_drill.html")
-OUT_PDF = os.path.join(HERE, "会計実務_論述ドリル_全章.pdf")
+OUT_HTML = os.environ.get("DRILL_HTML") or os.path.join(HERE, "all_drill.html")
+OUT_PDF = os.environ.get("DRILL_OUT") or os.path.join(HERE, "会計実務_論述ドリル_全章.pdf")
 
 CSS = """
 @page { size: 14.333in 10.125in; margin: 0.45in 0.5in 0.55in; }
@@ -45,7 +45,7 @@ h2.toc { break-before:page; }
 .spreadhead div:last-child { text-align:right; }
 h2 { break-after:avoid; }
 .item .th { font-weight:bold; color:#c1121f; font-size:11pt; border-bottom:1.2pt solid #c1121f; padding-bottom:2pt; margin-bottom:6pt; }
-.item .th span { font-weight:normal; color:#666; font-size:8.5pt; margin-left:8pt; }
+.th span { font-weight:normal; color:#666; font-size:8.5pt; margin-left:8pt; }
 .q { background:#f4f4f4; border-radius:3pt; padding:6pt 9pt; margin:0 0 6pt; }
 .q b { color:#c1121f; margin-right:6pt; }
 .a { padding:2pt 4pt 0; }
@@ -53,6 +53,15 @@ h2 { break-after:avoid; }
 .a p { margin:0 0 4pt; }
 .a ol, .a ul { margin:0 0 4pt; padding-left:18pt; }
 .a li { margin:0 0 2pt; }
+.std { border-left:3pt solid #555; border-radius:2pt; padding:4pt 8pt 3pt 9pt; margin:3pt 0 6pt; background:#f5f5f5; }
+.std.ifrs { border-color:#1d4e89; background:#f1f5fa; }
+.std.jp { border-color:#c1121f; background:#fdf3f4; }
+.std .tag { display:inline-block; font-size:7.6pt; font-weight:bold; color:#fff; background:#555; padding:0 6pt; border-radius:2pt; margin-right:6pt; vertical-align:1pt; }
+.std.ifrs .tag { background:#1d4e89; } .std.jp .tag { background:#c1121f; }
+.std > b { font-size:9.6pt; }
+.std p { margin:3pt 0 2pt; }
+.why { margin:2pt 0 4pt; font-size:8.8pt; color:#333; }
+.why b { display:block; color:#555; }
 k { color:#c1121f; font-weight:bold; font-style:normal; }
 .nt { margin:3pt 0 0; padding:3pt 8pt; background:#f4f6f8; border-radius:2pt; font-size:8.2pt; color:#555; }
 .nt b { color:#334155; margin-right:5pt; }
@@ -82,7 +91,8 @@ def counts(sub):
 
 ITEM_RE = re.compile(r'<div class="item">\s*(<div class="th">.*?</div>)\s*(<div class="q">.*?</div>)\s*(<div class="a">.*?)(<div class="pt">.*?</div>)?\s*</div>(?=\s*(?:<div class="item">|<div class="pb">|<h2|</section>))', re.S)
 
-ORDER = json.load(open(os.path.join(FRAG, "order.json"))) if os.path.exists(os.path.join(FRAG, "order.json")) else {}
+ORDER_FILE = os.path.join(HERE, "frag", "order.json")
+ORDER = json.load(open(ORDER_FILE)) if os.path.exists(ORDER_FILE) else {}
 
 def to_spread(html):
     """章内の問を教科書の論点順（order.json）に並べ替え、各問を「左＝問題／右＝解答例」の1行(.row)に変換する。
