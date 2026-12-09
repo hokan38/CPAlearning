@@ -73,7 +73,7 @@ def render_lines(lines):
     return "".join(out)
 
 
-HEAD_RE = re.compile(r"^###\s+(\d+-\d+-\d+)\s+(.*?)\s*〔(.*?)〕\s*(?:[（(](.*)[)）])?\s*$")
+HEAD_RE = re.compile(r"^###\s+(\d+-\d+-\d+補?)\s+(.*?)\s*〔(.*?)〕\s*(?:[（(](.*)[)）])?\s*$")
 
 
 def parse(md, doc):
