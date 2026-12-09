@@ -44,7 +44,7 @@ table { width: 100%; border-collapse: collapse; }
 tr { break-inside: avoid; }
 td { border-top: 1px solid #ddd; padding: 1.6mm 2.5mm; vertical-align: top; }
 tr:first-child td { border-top: none; }
-td.k { width: 23mm; font-weight: 700; font-size: 8.8pt; background: #f5f5f5; }
+td.k { width: 26mm; font-weight: 700; font-size: 8.6pt; background: #f5f5f5; }
 ul { margin: 0; padding-left: 4.6mm; } li { margin: 0 0 .6mm; }
 li ul { margin-top: .4mm; }
 b { font-weight: 700; }
